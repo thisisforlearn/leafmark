@@ -30,7 +30,7 @@ final class BookController {
     }
 
     public static function show(int $id): void {
-        $book = self::find($id);
+        $book = self::findReadable($id);
         if (!$book) { http_response_code(404); view('404', ['title' => 'Not found']); return; }
         $progress = null;
         $u = current_user();
@@ -44,7 +44,7 @@ final class BookController {
 
     public static function read(int $id): void {
         $user = require_login();
-        $book = self::find($id);
+        $book = self::findReadable($id);
         if (!$book) { http_response_code(404); view('404', ['title' => 'Not found']); return; }
         db()->prepare("UPDATE books SET view_count=view_count+1 WHERE id=?")->execute([$id]);
         $stmt = db()->prepare("SELECT * FROM reading_progress WHERE user_id=? AND book_id=?");
@@ -53,8 +53,8 @@ final class BookController {
         if (!$progress) {
             db()->prepare("INSERT OR IGNORE INTO reading_progress(user_id,book_id,progress,location,total_seconds,updated_at) VALUES(?,?,?,?,?,?)")
               ->execute([$user['id'], $id, 0, '', 0, now_iso()]);
+            Gamification::awardPoints((int)$user['id'], 1, 'Opened: ' . $book['title']);
         }
-        Gamification::awardPoints((int)$user['id'], 1, 'Opened: ' . $book['title']);
         Gamification::checkAndAward((int)$user['id']);
         view('reader', ['title' => 'Read: ' . $book['title'], 'book' => $book, 'progress' => $progress]);
     }
@@ -67,15 +67,19 @@ final class BookController {
     public static function upload(): void {
         $user = require_login();
         verify_csrf();
+        if (empty($_FILES) && empty($_POST) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            flash('error', 'Upload too large for server limits. Reduce file size or increase PHP upload limits.');
+            redirect(base_url('/upload'));
+        }
         $file = $_FILES['book'] ?? null;
         if (!$file) { flash('error', 'No file selected.'); redirect(base_url('/upload')); }
-        [$ok, $msg, $id] = UploadService::handle($file, (int)$user['id'], $_POST);
+        [$ok, $msg, $id] = array_pad(UploadService::handle($file, (int)$user['id'], $_POST), 3, null);
         flash($ok ? 'ok' : 'error', $msg);
-        redirect(base_url($ok ? '/books/' . $id : '/upload'));
+        redirect(base_url($ok && $id ? '/books/' . (int)$id : '/upload'));
     }
 
     public static function download(int $id): void {
-        $book = self::find($id);
+        $book = self::findReadable($id);
         if (!$book) { http_response_code(404); exit('Not found'); }
         db()->prepare("UPDATE books SET download_count=download_count+1 WHERE id=?")->execute([$id]);
         $path = self::filePath($book);
@@ -83,21 +87,28 @@ final class BookController {
         $name = sanitize_filename($book['title']) . '.' . $book['format'];
         header('Content-Type: application/octet-stream');
         header('Content-Length: ' . filesize($path));
+        header('X-Content-Type-Options: nosniff');
         header('Content-Disposition: attachment; filename="' . $name . '"');
         readfile($path);
         exit;
     }
 
     public static function file(int $id): void {
-        // Inline file serving for readers - login required to avoid open library scraping by default? allow public read.
-        $book = self::find($id);
+        $book = self::findReadable($id);
         if (!$book) { http_response_code(404); exit('Not found'); }
         $path = self::filePath($book);
         if (!is_file($path)) { http_response_code(404); exit('File missing'); }
-        $mime = self::mimeFor($book['format']);
+        $format = strtolower((string)$book['format']);
+        $mime = self::mimeFor($format);
+        header('X-Content-Type-Options: nosniff');
+        header('Referrer-Policy: no-referrer');
+        if (in_array($format, ['html', 'htm', 'txt'], true)) {
+            header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https: http:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
+        } else {
+            header("Content-Security-Policy: default-src 'none'; object-src 'none'; frame-ancestors 'self'");
+        }
         header('Content-Type: ' . $mime);
         header('Content-Length: ' . filesize($path));
-        header('X-Content-Type-Options: nosniff');
         readfile($path);
         exit;
     }
@@ -122,6 +133,17 @@ final class BookController {
         $stmt->execute([$id]);
         $b = $stmt->fetch();
         return $b ?: null;
+    }
+
+    private static function findReadable(int $id): ?array {
+        $book = self::find($id);
+        if (!$book) return null;
+        if ((int)$book['is_public'] === 1) return $book;
+        $u = current_user();
+        if (!$u) return null;
+        if (($u['role'] ?? '') === 'admin') return $book;
+        if ((int)$book['uploader_id'] === (int)$u['id']) return $book;
+        return null;
     }
 
     private static function filePath(array $book): string {

@@ -18,7 +18,7 @@ final class AdminController {
     public static function setRole(int $id): void {
         $admin = require_admin();
         verify_csrf();
-        $role = $_POST['role'] === 'admin' ? 'admin' : 'user';
+        $role = ((string)($_POST['role'] ?? 'user')) === 'admin' ? 'admin' : 'user';
         if ($id === (int)$admin['id']) { flash('error','Cannot change your own role.'); redirect(base_url('/admin')); }
         db()->prepare("UPDATE users SET role=? WHERE id=?")->execute([$role, $id]);
         flash('ok','Role updated.');

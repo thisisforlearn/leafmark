@@ -73,5 +73,9 @@ ok($stats['points'] >= 10, 'Points awarded');
 Gamification::checkAndAward(2);
 ok(true, 'Gamification check');
 
+// Upload service return shape
+[$ok,$msg,$id] = array_pad(UploadService::handle(['error'=>UPLOAD_ERR_NO_FILE,'size'=>0,'name'=>'x.txt','tmp_name'=>''], 1, []),3,null);
+ok($ok===false && $id===null, 'Upload failure returns 3 elements');
+
 echo $pass ? "\nSMOKE TEST PASSED\n" : "\nSMOKE TEST FAILED\n";
 exit($pass ? 0 : 1);

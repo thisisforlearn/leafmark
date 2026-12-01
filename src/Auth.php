@@ -42,10 +42,17 @@ final class Auth {
     public static function refresh(): void {
         $u = current_user();
         if (!$u) return;
+        $now = time();
+        $checked = (int)($_SESSION['user_refreshed_at'] ?? 0);
+        if ($now - $checked < 300) return;
         $stmt = db()->prepare("SELECT id,username,email,role,bio,avatar_color,created_at,last_login_at,is_active FROM users WHERE id=?");
         $stmt->execute([$u['id']]);
         $fresh = $stmt->fetch();
-        if ($fresh && (int)$fresh['is_active'] === 1) $_SESSION['user'] = $fresh;
-        else self::logout();
+        if ($fresh && (int)$fresh['is_active'] === 1) {
+            $_SESSION['user'] = $fresh;
+            $_SESSION['user_refreshed_at'] = $now;
+        } else {
+            self::logout();
+        }
     }
 }

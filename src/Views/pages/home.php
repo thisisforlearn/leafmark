@@ -1,48 +1,52 @@
-<section class="hero">
+<section class="page-intro">
   <div>
-    <h1>Your books,<br><span style="color:var(--accent-2)">kept close.</span></h1>
-    <p>Leafmark is a self-hosted library for reading, collecting, and sharing books. Upload your collection, read in the browser, track progress, and earn badges as you go.</p>
+    <h1>A private shelf, kept close.</h1>
+    <p>Leafmark is your self-hosted library for storing, reading, and sharing books. Upload files, keep your place, and build a reading record that stays on your own server.</p>
     <div class="hero-actions">
-      <a class="btn" href="<?= e(base_url('/books')) ?>">Browse library</a>
+      <a class="btn" href="<?= e(base_url('/books')) ?>">Browse the library</a>
       <?php if (current_user()): ?>
-        <a class="btn btn-ghost" href="<?= e(base_url('/upload')) ?>">Upload a book</a>
+        <a class="btn btn-ghost" href="<?= e(base_url('/upload')) ?>">Add a book</a>
       <?php else: ?>
         <a class="btn btn-ghost" href="<?= e(base_url('/register')) ?>">Create account</a>
       <?php endif; ?>
     </div>
   </div>
-  <div class="hero-stats">
-    <div class="stat"><div class="stat-value"><?= (int)$stats['books'] ?></div><div class="stat-label">Books</div></div>
-    <div class="stat"><div class="stat-value"><?= (int)$stats['users'] ?></div><div class="stat-label">Readers</div></div>
-    <div class="stat"><div class="stat-value"><?= (int)$stats['reads'] ?></div><div class="stat-label">Reading trails</div></div>
-  </div>
+  <aside class="hero-note" aria-label="Library summary">
+    <p>This catalog is live from your database. No sample numbers, no placeholder shelves.</p>
+    <dl>
+      <div><dt>Books</dt><dd><?= (int)$stats['books'] ?></dd></div>
+      <div><dt>Readers</dt><dd><?= (int)$stats['users'] ?></dd></div>
+      <div><dt>Reading trails</dt><dd><?= (int)$stats['reads'] ?></dd></div>
+    </dl>
+  </aside>
 </section>
 
-<section>
+<section class="section">
   <div class="section-head">
     <div>
       <h2>Recently added</h2>
-      <p>Fresh arrivals in the library.</p>
+      <p>The latest books in the collection.</p>
     </div>
-    <form class="search-bar" method="get" action="<?= e(base_url('/books')) ?>" style="margin:0">
-      <input type="search" name="q" placeholder="Search title, author, description..." value="<?= e($q) ?>">
+    <form class="search-bar" method="get" action="<?= e(base_url('/books')) ?>">
+      <input type="search" name="q" placeholder="Search title, author, or description" value="<?= e($q) ?>" aria-label="Search books">
       <button class="btn btn-small" type="submit">Search</button>
     </form>
   </div>
   <?php if (!$books): ?>
-    <div class="empty"><h3>The shelves are empty</h3><p>Upload the first book to get started.</p></div>
+    <div class="empty"><h3>No books yet</h3><p>The first upload will appear here.</p></div>
   <?php else: ?>
-    <div class="grid">
+    <div class="book-list">
       <?php foreach ($books as $b): ?>
         <a class="book-card" href="<?= e(base_url('/books/' . $b['id'])) ?>">
-          <div class="book-cover">
-            <span class="cover-format"><?= e(strtoupper($b['format'])) ?></span>
-            <div class="cover-title"><?= e($b['title']) ?></div>
-          </div>
-          <div class="book-body">
+          <div class="book-main">
+            <div class="book-kicker">Added by <?= e($b['uploader_name'] ?? 'Unknown') ?></div>
             <div class="book-title"><?= e($b['title']) ?></div>
             <div class="book-author"><?= e($b['author']) ?></div>
-            <div class="book-meta"><span><?= e($b['uploader_name'] ?? 'Unknown') ?></span><span><?= e(bytes_human((int)$b['file_size'])) ?></span></div>
+            <?php if (!empty($b['description'])): ?><div class="book-desc"><?= e(mb_strimwidth((string)$b['description'], 0, 140, '…', 'UTF-8')) ?></div><?php endif; ?>
+          </div>
+          <div class="book-side">
+            <span class="book-format"><?= e(strtoupper($b['format'])) ?></span>
+            <span><?= e(bytes_human((int)$b['file_size'])) ?></span>
           </div>
         </a>
       <?php endforeach; ?>

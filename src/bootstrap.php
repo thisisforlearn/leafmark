@@ -42,4 +42,8 @@ if (($LEAFMARK_CONFIG['app_env'] ?? 'production') === 'production') {
     ini_set('display_errors', '1');
 }
 
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('X-Frame-Options: SAMEORIGIN');
+
 db(); // init

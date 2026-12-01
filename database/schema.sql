@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS books (
 CREATE INDEX IF NOT EXISTS idx_books_title ON books(title);
 CREATE INDEX IF NOT EXISTS idx_books_author ON books(author);
 CREATE INDEX IF NOT EXISTS idx_books_created ON books(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_books_uploader ON books(uploader_id);
 
 CREATE TABLE IF NOT EXISTS reading_progress (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -138,3 +139,10 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
   name TEXT NOT NULL UNIQUE,
   applied_at TEXT NOT NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_progress_user ON reading_progress(user_id);
+CREATE INDEX IF NOT EXISTS idx_progress_book ON reading_progress(book_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_user_started ON reading_sessions(user_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notes_user_book ON notes(user_id, book_id);
+CREATE INDEX IF NOT EXISTS idx_points_user ON points_log(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_badges_user ON user_badges(user_id);

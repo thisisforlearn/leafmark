@@ -3,18 +3,18 @@
   <div class="detail-cover"><div class="cover-title"><?= e($book['title']) ?></div></div>
   <div>
     <h1><?= e($book['title']) ?></h1>
-    <div class="author">by <?= e($book['author']) ?></div>
+    <div class="author"><?= e($book['author']) ?></div>
     <div class="meta-row">
       <span class="pill"><?= e(strtoupper($book['format'])) ?></span>
       <span class="pill"><?= e(bytes_human((int)$book['file_size'])) ?></span>
       <span class="pill"><?= (int)$book['view_count'] ?> views</span>
       <span class="pill"><?= (int)$book['download_count'] ?> downloads</span>
-      <span class="pill">Uploaded by <?= e($book['uploader_name'] ?? 'Unknown') ?></span>
+      <span class="pill">Added by <?= e($book['uploader_name'] ?? 'Unknown') ?></span>
     </div>
     <?php if (!empty($book['description'])): ?><div class="desc"><?= e($book['description']) ?></div><?php endif; ?>
 
     <?php if ($progress): ?>
-      <div style="margin:24px 0;max-width:420px">
+      <div style="margin:var(--space-lg) 0;max-width:28rem">
         <div class="progress-track"><div class="progress-fill" style="width:<?= round(((float)$progress['progress'])*100,1) ?>%"></div></div>
         <div class="progress-label"><?= round(((float)$progress['progress'])*100) ?>% complete<?= $progress['finished_at'] ? ' · Finished' : '' ?></div>
       </div>

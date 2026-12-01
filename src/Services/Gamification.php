@@ -73,8 +73,9 @@ final class Gamification {
         $owned = array_map('intval', $ownedStmt->fetchAll(PDO::FETCH_COLUMN));
         foreach ($badges as $b) {
             if (in_array((int)$b['id'], $owned, true)) continue;
+            $readBooks = (int)db()->query("SELECT COUNT(*) FROM reading_progress WHERE user_id=".(int)$userId)->fetchColumn();
             $ok = match ($b['criteria_type']) {
-                'read_books' => ($stats['finished'] + (int)db()->query("SELECT COUNT(*) FROM reading_progress WHERE user_id=".(int)$userId)->fetchColumn()) >= (int)$b['criteria_value'], // opened at least
+                'read_books' => $readBooks >= (int)$b['criteria_value'],
                 'finished_books' => $stats['finished'] >= (int)$b['criteria_value'],
                 'uploads' => $stats['uploads'] >= (int)$b['criteria_value'],
                 'streak' => $stats['streak'] >= (int)$b['criteria_value'],
