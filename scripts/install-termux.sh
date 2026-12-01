@@ -5,7 +5,7 @@ set -euo pipefail
 # Author: Vaibhav (https://github.com/thisisforlearn)
 # License: GPL-3.0
 
-REPO_URL="${LEAFMARK_REPO:-https://github.com/thisisforlearn/Leafmark.git}"
+REPO_URL="${LEAFMARK_REPO:-https://github.com/thisisforlearn/leafmark.git}"
 BRANCH="${LEAFMARK_BRANCH:-main}"
 INSTALL_DIR="${LEAFMARK_DIR:-$HOME/leafmark}"
 PORT="${LEAFMARK_PORT:-8080}"

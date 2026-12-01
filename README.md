@@ -32,7 +32,7 @@ Created automatically on first run:
 Run this in Termux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/thisisforlearn/Leafmark/main/scripts/install-termux.sh | bash
+curl -fsSL https://raw.githubusercontent.com/thisisforlearn/leafmark/main/scripts/install-termux.sh | bash
 ```
 
 What it does (interactive/safe):
@@ -57,7 +57,7 @@ Open: `http://127.0.0.1:8080` (on the same device) or `http://<phone-ip>:8080` o
 ```bash
 pkg update -y
 pkg install -y php php-sqlite git curl openssl-tool
-git clone https://github.com/thisisforlearn/Leafmark.git leafmark
+git clone https://github.com/thisisforlearn/leafmark.git leafmark
 cd leafmark
 mkdir -p data/uploads data/covers data/cache data/sessions
 php -r "require 'src/bootstrap.php'; echo \"DB OK\n\";"
@@ -99,7 +99,7 @@ This prints a temporary `trycloudflare.com` URL. For production/stable hostname,
 Leafmark is Termux-optimized but runs on any PHP 8.1+ environment with SQLite:
 
 ```bash
-git clone https://github.com/thisisforlearn/Leafmark.git
+git clone https://github.com/thisisforlearn/leafmark.git
 cd Leafmark
 php -r "require 'src/bootstrap.php'; echo \"DB OK\n\";"
 php -S 0.0.0.0:8080 -t public server.php
@@ -170,7 +170,7 @@ php tests/smoke.php
 
 ## The official places where the code is available
 
-1. GitHub: https://github.com/thisisforlearn/Leafmark
+1. GitHub: https://github.com/thisisforlearn/leafmark
 2. GitLab: https://gitlab.com/neko-meow/leafmark  
    [note the most updated one will be GitHub]
 3. Email request at the following email (sorted by priority)

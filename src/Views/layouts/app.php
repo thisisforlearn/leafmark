@@ -42,7 +42,7 @@ $title = $title ?? 'Leafmark';
 </main>
 <footer class="site-footer">
   <div>Leafmark · self-hosted library · GPL-3.0</div>
-  <div>Author: Vaibhav · <a href="https://github.com/thisisforlearn/Leafmark" target="_blank" rel="noopener">GitHub</a> · <a href="https://gitlab.com/neko-meow/leafmark" target="_blank" rel="noopener">GitLab</a></div>
+  <div>Author: Vaibhav · <a href="https://github.com/thisisforlearn/leafmark" target="_blank" rel="noopener">GitHub</a> · <a href="https://gitlab.com/neko-meow/leafmark" target="_blank" rel="noopener">GitLab</a></div>
 </footer>
 <script src="<?= e(base_url('/assets/js/app.js')) ?>"></script>
 </body>
