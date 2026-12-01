@@ -13,6 +13,7 @@
   <div class="table-wrap"><table class="table">
     <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
     <tbody>
+    <?php if (!$users): ?><tr><td colspan="5" class="muted">No users found.</td></tr><?php endif; ?>
     <?php foreach ($users as $u): ?>
       <tr>
         <td><strong><?= e($u['username']) ?></strong><div class="dim"><?= e($u['email'] ?? '') ?></div></td>
@@ -34,6 +35,7 @@
   <div class="table-wrap"><table class="table">
     <thead><tr><th>Title</th><th>Author</th><th>Format</th><th>Size</th><th>Uploader</th><th>Action</th></tr></thead>
     <tbody>
+    <?php if (!$books): ?><tr><td colspan="6" class="muted">No books uploaded yet.</td></tr><?php endif; ?>
     <?php foreach ($books as $b): ?>
       <tr>
         <td><a href="<?= e(base_url('/books/'.$b['id'])) ?>" style="color:var(--color-ink);text-decoration:none"><?= e($b['title']) ?></a></td>

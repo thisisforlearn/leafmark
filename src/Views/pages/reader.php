@@ -19,19 +19,20 @@ $location = $progress['location'] ?? '';
 
   <div class="reader-frame" id="reader-frame">
     <?php if ($fmt === 'txt'): ?>
-      <pre class="txt-reader" id="txt-reader">Loading...</pre>
+      <pre class="txt-reader" id="txt-reader" tabindex="0" role="region" aria-label="Book text">Loading...</pre>
     <?php elseif ($fmt === 'html' || $fmt === 'htm'): ?>
       <iframe id="html-reader" class="html-reader" sandbox="" title="Book content" style="width:100%;min-height:72vh;border:0;background:var(--color-paper)"></iframe>
     <?php elseif ($fmt === 'cbz'): ?>
-      <div class="cbz-reader" id="cbz-reader"><div class="muted">Loading comic...</div></div>
+      <div class="cbz-reader" id="cbz-reader" tabindex="0" role="region" aria-label="Comic pages"><div class="muted">Loading comic...</div></div>
     <?php elseif ($fmt === 'epub'): ?>
       <div id="epub-viewer" style="height:72vh;overflow:hidden;background:var(--color-paper)"></div>
     <?php elseif ($fmt === 'pdf'): ?>
-      <div id="pdf-viewer" style="height:72vh;overflow:auto;background:var(--color-paper);padding:16px;text-align:center"></div>
+      <div id="pdf-viewer" tabindex="0" role="region" aria-label="PDF pages" style="height:72vh;overflow:auto;background:var(--color-paper);padding:16px;text-align:center"></div>
     <?php else: ?>
       <div class="empty"><h3>Preview not available</h3><p>Download the file to read it.</p></div>
     <?php endif; ?>
   </div>
+  <noscript><div class="empty" style="margin-top:var(--space-md)"><h3>JavaScript required</h3><p>This reader needs JavaScript. You can still download the file.</p><a class="btn btn-small" href="<?= e(base_url('/books/'.$book['id'].'/download')) ?>">Download</a></div></noscript>
 
   <div class="reader-controls">
     <?php if ($fmt === 'epub'): ?>
@@ -99,7 +100,11 @@ const book = ePub(BOOK.fileUrl);
 const rendition = book.renderTo('epub-viewer', {width:'100%', height:'100%', spread:'none', flow:'paginated'});
 const saved = BOOK.location && !BOOK.location.startsWith('scroll:') ? BOOK.location : undefined;
 rendition.display(saved).catch(()=>rendition.display());
-rendition.themes.default({ body: { background:'oklch(15% 0.01 70) !important', color:'oklch(93% 0.012 80) !important', 'font-family':'Georgia, serif !important', 'line-height':'1.7 !important', padding:'24px !important' }, p: { color:'oklch(93% 0.012 80) !important' }, a: { color:'oklch(74% 0.14 75) !important' }});
+const cs = getComputedStyle(document.documentElement);
+const rBg = cs.getPropertyValue('--color-paper').trim() || '#211c17';
+const rInk = cs.getPropertyValue('--color-ink').trim() || '#efe8dd';
+const rAccent = cs.getPropertyValue('--color-accent').trim() || '#b8862d';
+rendition.themes.default({ body: { background: rBg + ' !important', color: rInk + ' !important', 'font-family':'Georgia, serif !important', 'line-height':'1.7 !important', padding:'24px !important' }, p: { color: rInk + ' !important' }, a: { color: rAccent + ' !important' }});
 document.getElementById('epub-prev').onclick=()=>rendition.prev();
 document.getElementById('epub-next').onclick=()=>rendition.next();
 book.ready.then(()=>book.locations.generate(1024)).then(()=>{

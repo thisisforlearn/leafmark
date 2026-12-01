@@ -264,3 +264,11 @@ h3 { font-size: var(--text-h3); line-height: 1.2; }
   .detail-cover { min-height: 280px; }
   .stat-cards { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 400px) {
+  .hero-note dl { grid-template-columns: 1fr; gap: var(--space-sm); }
+  .stat-cards { grid-template-columns: 1fr; }
+  .leader-row { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .leader-row > :nth-child(3) { display: none; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .btn { width: 100%; justify-content: center; }
+}

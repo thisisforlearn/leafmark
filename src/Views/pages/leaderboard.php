@@ -4,6 +4,9 @@
     <p>Readers ranked by points, badges, and finished books.</p>
   </div>
 </div>
+<?php if (!$rows): ?>
+  <div class="empty"><h3>No readers yet</h3><p>Reading activity will appear here.</p></div>
+<?php else: ?>
 <div class="leader-list" style="max-width:900px">
   <?php foreach ($rows as $i => $r): $rank=$i+1; ?>
     <div class="leader-row">
@@ -18,3 +21,4 @@
     </div>
   <?php endforeach; ?>
 </div>
+<?php endif; ?>

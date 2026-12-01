@@ -17,7 +17,7 @@
 
 <div style="margin:var(--space-lg) 0;max-width:32rem">
   <div class="muted" style="font-size:var(--text-small);margin-bottom:var(--space-xs)">Level <?= (int)$lvl['level'] ?> progress · <?= (int)$lvl['current_into_level'] ?> / <?= (int)$lvl['next_level_need'] ?> points to next level</div>
-  <div class="progress-track"><div class="progress-fill" style="width:<?= round($lvl['progress']*100,1) ?>%"></div></div>
+  <div class="progress-track" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= (int)round($lvl['progress']*100) ?>"><div class="progress-fill" style="width:<?= round($lvl['progress']*100,1) ?>%"></div></div>
 </div>
 
 <div class="profile-grid">
@@ -43,7 +43,7 @@
         <?php foreach ($progress as $p): ?>
           <div style="padding:var(--space-md) 0;border-bottom:1px solid var(--color-rule)">
             <div style="display:flex;justify-content:space-between;gap:var(--space-md);align-items:baseline"><a href="<?= e(base_url('/books/'.$p['book_id'].'/read')) ?>" style="font-weight:600;text-decoration:none;color:var(--color-ink)"><?= e($p['title']) ?></a><span class="dim"><?= round((float)$p['progress']*100) ?>%</span></div>
-            <div class="progress-track" style="margin-top:var(--space-xs);height:4px"><div class="progress-fill" style="width:<?= round((float)$p['progress']*100,1) ?>%"></div></div>
+            <div class="progress-track" style="margin-top:var(--space-xs);height:4px" role="progressbar" aria-label="Reading progress for <?= e($p['title']) ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= (int)round((float)$p['progress']*100) ?>"><div class="progress-fill" style="width:<?= round((float)$p['progress']*100,1) ?>%"></div></div>
           </div>
         <?php endforeach; ?>
       <?php endif; ?>
