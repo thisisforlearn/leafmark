@@ -1,0 +1,25 @@
+# Leafmark
+/data/*.sqlite
+/data/*.sqlite-*
+/data/uploads/*
+!/data/uploads/.gitkeep
+/data/covers/*
+!/data/covers/.gitkeep
+/data/cache/*
+!/data/cache/.gitkeep
+/data/sessions/*
+!/data/sessions/.gitkeep
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/
+/vendor/
+/node_modules/
+/tmp/
+/browser-images/
+*.tmp
+*.bak
+server.pid
